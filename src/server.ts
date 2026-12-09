@@ -6,7 +6,9 @@ import { handleEvent } from "./webhook.js";
 const secret = process.env.STRIPE_WEBHOOK_SECRET;
 if (!secret) throw new Error("STRIPE_WEBHOOK_SECRET must be set in .env");
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "sk_unused");
+const secretKey = process.env.STRIPE_SECRET_KEY;
+if (!secretKey) throw new Error("STRIPE_SECRET_KEY must be set in .env (used to fetch the charge)");
+const stripe = new Stripe(secretKey);
 const referrals = loadReferrals();
 const port = Number(process.env.PORT ?? 3000);
 
@@ -23,7 +25,7 @@ createServer(async (req, res) => {
       String(req.headers["stripe-signature"] ?? ""),
       secret,
     );
-    const result = await handleEvent(event, referrals);
+    const result = await handleEvent(event, referrals, { getCharge: (id) => stripe.charges.retrieve(id) });
     console.log(event.id, JSON.stringify(result));
     res.writeHead(200).end("ok");
   } catch (err) {
