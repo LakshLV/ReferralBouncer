@@ -81,3 +81,21 @@ Yes rewrite the history. each referral should get a unique code saved in Supabas
 Find where the invited payer's card fingerprint (charge.payment_method_details.card.fingerprint), billing email (charge.billing_details.email) and customer ID sit in the event, and have handleEvent fill the invited side of the Referral with those values.
 I would open one captured invoice.paid payload, write down the exact path to the card fingerprint, billing email and customer ID, and put that list at the top of src/webhook.ts before I change handleEvent. Right now a new payer can't be checked since it makes a decision using the old csv
 ```
+
+## 10. PostHog funnel
+
+```text
+Let's build a funnel using posthog to count which referrals ended up as paying users or just invites. In the referral event schema I just added, you can see 4 events(funnel steps) a person is invited if they reached step one, but if they reach invoice paid they are a paid user. The referral data should come from the export file(notion referral credit export aug-oct 2026) and the decision information comes from the supabase table. Hand back the link to the finished funnel view, don't guess a URL, tell me if you cant produce one.
+```
+
+```text
+done
+```
+
+## 11. Schema conflicts resolved
+
+```text
+Map card_match to DENY_SAME_CARD, stripe_customer_match to DENY_SAME_STRIPE_CUSTOMER, email_match to DENY_SAME_BILLING_EMAIL, and device_match to HOLD_SAME_SIGNUP_IP. Keep device_match as a hold, not a deny. Don't change the Supabase table, only map the codes when you send credit_decided. new_payer: it maps to CREDIT_NO_LINK, since the referred person is a plain new customer with no link to the referrer. CREDIT_SAME_DOMAIN_TEAMMATE is the credited case where invitee and referrer share an email domain but nothing else links them. Your rules never separate that case, so tell Claude to use CREDIT_NO_LINK for all your new_payer rows.
+2. Row count: tell it to run the funnel on the 40 rows, since the 40 are all you have. Then the README should say 40 referrals, not 1,600.
+3. decided_at: tell it to use each referral's own credited_at date from the export as the credit_decided timestamp, keep the decision and reason code from Supabase, and not use today's date, because the schema wants August to October 2026 dates.
+```
