@@ -36,3 +36,9 @@ REF-00020 matches the card, Stripe customer, email and device rules; it is denie
 Mapping: accepted → `credited`, hold → `held_for_review`, denied → `denied`.
 Reason codes: `card_match`, `stripe_customer_match`, `email_match`, `device_match`, `new_payer`.
 The `confirmed_self_invite` label is never stored.
+
+## Stripe `invoice.paid` webhook
+
+`npm run build && npm run server` starts `POST /webhook` (port 3000). It verifies the Stripe signature (`STRIPE_WEBHOOK_SECRET`), finds the referral by the invoice's customer (`invited_stripe_customer_id`), runs the rules, and upserts the decision into `referral_credit_decisions`. Zero-amount invoices and unknown customers are ignored; retries are safe because the upsert is keyed on `referral_id`.
+
+`npm run example` simulates an `invoice.paid` for USD 3600 cents ($36.00) for REF-00003 and prints the decision (`credited` / `new_payer`). Add `-- --save` to write it to Supabase.

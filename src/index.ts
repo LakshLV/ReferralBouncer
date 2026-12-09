@@ -1,10 +1,9 @@
-import { readFileSync } from "node:fs";
-import { parseCsv } from "./csv.js";
+import { loadReferrals } from "./referrals.js";
 import { saveDecisions, toRow } from "./supabase.js";
-import { classify, RULES, type Referral } from "./rules.js";
+import { classify, RULES } from "./rules.js";
 
 const file = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "Notion Referral Credit Export, Aug–Oct 2026.csv";
-const referrals = parseCsv(readFileSync(file, "utf8")) as Referral[];
+const referrals = loadReferrals(file);
 const results = referrals.map((r) => ({ r, c: classify(r) }));
 
 const counts: Record<string, number> = {};

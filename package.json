@@ -8,6 +8,8 @@
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "sync": "node --env-file=.env dist/index.js --save",
+    "server": "node --env-file=.env dist/server.js",
+    "example": "node --env-file=.env dist/example.js",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -16,6 +18,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "stripe": "^23.3.0"
   }
 }
