@@ -6,3 +6,7 @@ dist/
 # sample Stripe payloads contain customer PII
 Captured Stripe*.json
 PostHog Referral Event Schema.json
+.vercel
+
+.vercel
+.env*

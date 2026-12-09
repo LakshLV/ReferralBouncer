@@ -57,3 +57,13 @@ Events follow `PostHog Referral Event Schema.json` (mirrored with Zod in `src/ev
 - `npm run backfill` validates all events and does a dry run; `npm run backfill -- --send` sends them (stable event UUIDs, so re-runs don't double count).
 - `npm run funnel` creates the funnel insight (counts each referral once via `properties.referral_id`, since events are keyed to the referrer) and prints its link.
 - Env: `POSTHOG_PROJECT_API_KEY` (capture), `POSTHOG_KEY` (personal key), `POSTHOG_PROJECT_ID`, `POSTHOG_HOST`.
+
+## Maya's referral page (Vercel)
+
+Live: https://referral-bouncer.vercel.app (referral REF-01604).
+
+- `/` shows Maya's unique invite link and the credit decision saved in Supabase.
+- `/?invite=<code>` is the friend's view: a Stripe test-mode Checkout for Plus, 3 seats, $36.00 (card `4242 4242 4242 4242`).
+- After payment, `/api/decide` reads the live card, billing email and customer from Stripe, runs the rules against Maya's record, upserts the result into `referral_credit_decisions` and shows it. Each payment overwrites that row.
+- Maya's referrer record lives in the `REFERRAL_RECORD` Vercel env var (not in git); set up with `src/setup-demo.ts`. Env vars on Vercel: `SUPABASE_URL`, `SUPABASE_KEY`, `STRIPE_SANDBOX_KEY`, `REFERRAL_RECORD`.
+- Deploy: `npx vercel deploy --prod`.

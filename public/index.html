@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referral</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;max-width:480px;margin:48px auto;padding:0 16px;color:#222}
+  h1{font-size:22px} .box{border:1px solid #ddd;border-radius:8px;padding:16px;margin:16px 0}
+  code,input{font:14px monospace;width:100%;box-sizing:border-box} input{padding:8px}
+  button{font:inherit;padding:10px 16px;border:0;border-radius:6px;background:#111;color:#fff;cursor:pointer}
+  .credited{color:#0a7d32}.held_for_review{color:#b26a00}.denied{color:#b3261e}
+</style>
+<div id="app">Loading…</div>
+<script>
+const app = document.getElementById("app");
+const q = new URLSearchParams(location.search);
+const get = (u) => fetch(u).then((r) => r.json());
+const label = { credited: "Credit received", held_for_review: "Credit on hold for review", denied: "Credit denied" };
+const decisionHtml = (d) => `<p class="${d.decision}"><b>${label[d.decision]}</b><br><small>${d.reason_code}</small></p>`;
+
+(async () => {
+  if (q.get("session_id")) {                       // after payment
+    const d = await get("/api/decide?session_id=" + encodeURIComponent(q.get("session_id")));
+    app.innerHTML = d.error
+      ? `<h1>Something went wrong</h1><p>${d.error}</p>`
+      : `<h1>Payment received</h1><div class="box">${decisionHtml(d)}</div><p><a href="/">Back to Maya's referral page</a></p>`;
+  } else if (q.get("invite")) {                    // the friend's invite link
+    app.innerHTML = `<h1>Maya invited you to Notion Plus</h1>
+      <div class="box">Plus plan, 3 seats<br><b>$36.00</b></div>
+      <p><button id="pay">Pay with Stripe (test mode)</button></p>
+      <p><small>Test card: 4242 4242 4242 4242, any future date, any CVC. Use any email.</small></p>`;
+    document.getElementById("pay").onclick = async () => {
+      const r = await get("/api/checkout?code=" + encodeURIComponent(q.get("invite")));
+      r.url ? (location.href = r.url) : alert(r.error);
+    };
+  } else {                                         // Maya's page
+    const r = await get("/api/referral");
+    app.innerHTML = r.error ? `<p>${r.error}</p>` : `<h1>Maya's referral (${r.referral_id})</h1>
+      <div class="box"><b>Her invite link</b><input readonly value="${r.invite_url}" onclick="this.select()"></div>
+      <div class="box"><b>Credit decision</b>${r.decision ? decisionHtml(r.decision) : "<p>Waiting for her friend to pay.</p>"}</div>`;
+  }
+})();
+</script>

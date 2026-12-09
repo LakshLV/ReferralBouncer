@@ -1,0 +1,7 @@
+*.csv
+/.env
+/.env.*
+/Captured*
+/PostHog*
+/dist
+node_modules

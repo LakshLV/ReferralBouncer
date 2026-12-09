@@ -99,3 +99,9 @@ Map card_match to DENY_SAME_CARD, stripe_customer_match to DENY_SAME_STRIPE_CUST
 2. Row count: tell it to run the funnel on the 40 rows, since the 40 are all you have. Then the README should say 40 referrals, not 1,600.
 3. decided_at: tell it to use each referral's own credited_at date from the export as the credit_decided timestamp, keep the decision and reason code from Supabase, and not use today's date, because the schema wants August to October 2026 dates.
 ```
+
+## 12. Maya's referral page on Vercel
+
+```text
+I've attached a referral credit export, we want to build a referral page for a specific customer(REF-01604 on referral credit export 1-15 November 2026.csv) and deploy it on vercel. Here we can see the invited link, the payment, and whether credit was recieved or not. All in all, on the page, there is a unique link for Mayas invite, a stripe sandbox test mode checkout, and the credit decision shown on the page and saved in supabase. Keep this page as simplistic as possible. I want the page live so I can run it and then open Maya's invite link and pay as her friend's new workspace. Once done, update prompt.md and push to github
+```
