@@ -15,20 +15,56 @@ const REASON: Record<string, string> = {
   ACCEPT_DEFAULT: "new_payer",
 };
 
-export function toRow(referralId: string, c: Classification, decidedAt: string) {
+export function toRow(
+  referralId: string,
+  referrerUserId: string,
+  c: Classification,
+  decidedAt: string,
+) {
   return {
     referral_id: referralId,
+    referrer_user_id: referrerUserId,
     decision: DECISION[c.decision],
     reason_code: REASON[c.rule]!,
     decided_at: decidedAt,
   };
 }
 
-export async function saveDecisions(rows: ReturnType<typeof toRow>[]) {
+function client() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_KEY;
   if (!url || !key) throw new Error("SUPABASE_URL and SUPABASE_KEY must be set in .env");
-  const db = createClient(url, key, { auth: { persistSession: false } });
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+export interface CodeRecord {
+  code: string;
+  referral_id: string;
+  referrer_user_id: string;
+}
+
+export async function saveCodes(rows: CodeRecord[]) {
+  const db = client();
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await db
+      .from("referral_codes")
+      .upsert(rows.slice(i, i + 500), { onConflict: "referral_id", ignoreDuplicates: true });
+    if (error) throw new Error(`Saving referral codes failed: ${error.message}`);
+  }
+}
+
+export async function lookupCode(code: string): Promise<CodeRecord | null> {
+  const { data, error } = await client()
+    .from("referral_codes")
+    .select("code, referral_id, referrer_user_id")
+    .eq("code", code)
+    .maybeSingle();
+  if (error) throw new Error(`Code lookup failed: ${error.message}`);
+  return data;
+}
+
+export async function saveDecisions(rows: ReturnType<typeof toRow>[]) {
+  const db = client();
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await db
       .from("referral_credit_decisions")

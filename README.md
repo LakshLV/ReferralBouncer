@@ -37,8 +37,13 @@ Mapping: accepted → `credited`, hold → `held_for_review`, denied → `denied
 Reason codes: `card_match`, `stripe_customer_match`, `email_match`, `device_match`, `new_payer`.
 The `confirmed_self_invite` label is never stored.
 
-## Stripe `invoice.paid` webhook
+## Referral codes and the Stripe `invoice.paid` webhook
 
-`npm run build && npm run server` starts `POST /webhook` (port 3000). It verifies the Stripe signature (`STRIPE_WEBHOOK_SECRET`), finds the referral by the invoice's customer (`invited_stripe_customer_id`), runs the rules, and upserts the decision into `referral_credit_decisions`. Zero-amount invoices and unknown customers are ignored; retries are safe because the upsert is keyed on `referral_id`.
+1. Run `supabase/migrations/002_referral_codes.sql` in the SQL editor (adds `referral_codes` and a `referrer_user_id` column on the decisions table).
+2. `npm run codes` gives every referral a unique code (e.g. `RC-7K3QX-M9TD2`) stored with its `referral_id` and `referrer_user_id`. Re-running keeps existing codes.
+3. Put the code in the subscription metadata as `referral_code`. It arrives on the invoice at `subscription_details.metadata.referral_code`.
+4. `npm run server` starts `POST /webhook` (port 3000). It verifies the Stripe signature (`STRIPE_WEBHOOK_SECRET`), looks up the code, runs the rules and upserts `referral_id`, `referrer_user_id`, `decision`, `reason_code` and `decided_at` into `referral_credit_decisions`.
 
-`npm run example` simulates an `invoice.paid` for USD 3600 cents ($36.00) for REF-00003 and prints the decision (`credited` / `new_payer`). Add `-- --save` to write it to Supabase.
+Ignored: other event types, zero-amount invoices, missing or unknown codes, and a `referrer_user_id` in the metadata that doesn't match the code's referrer. Retries are safe (upsert on `referral_id`).
+
+`npm run example` simulates an `invoice.paid` for USD 3600 cents ($36.00) for REF-00003 and prints the decision (`credited` / `new_payer`).

@@ -10,6 +10,7 @@
     "sync": "node --env-file=.env dist/index.js --save",
     "server": "node --env-file=.env dist/server.js",
     "example": "node --env-file=.env dist/example.js",
+    "codes": "node --env-file=.env dist/codes.js",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

@@ -31,7 +31,7 @@ for (const { r, c } of results) console.log(`  ${r.referral_id}\t${c.decision}\t
 
 if (process.argv.includes("--save")) {
   const now = new Date().toISOString();
-  await saveDecisions(results.map(({ r, c }) => toRow(r.referral_id, c, now)));
+  await saveDecisions(results.map(({ r, c }) => toRow(r.referral_id, r.referrer_user_id, c, now)));
   console.log(`
 Saved ${results.length} decisions to Supabase.`);
 }
