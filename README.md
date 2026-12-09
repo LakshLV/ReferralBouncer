@@ -26,3 +26,13 @@ Run against the export: `npm run build && node dist/index.js`
 ## Priority
 
 REF-00020 matches the card, Stripe customer, email and device rules; it is denied.
+
+## Supabase
+
+1. Run `supabase/migrations/001_referral_credit_decisions.sql` in the Supabase SQL editor.
+2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL` and the `service_role` `SUPABASE_KEY`.
+3. `npm run build && npm run sync` upserts one row per referral (keyed on `referral_id`).
+
+Mapping: accepted → `credited`, hold → `held_for_review`, denied → `denied`.
+Reason codes: `card_match`, `stripe_customer_match`, `email_match`, `device_match`, `new_payer`.
+The `confirmed_self_invite` label is never stored.

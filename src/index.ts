@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { parseCsv } from "./csv.js";
+import { saveDecisions, toRow } from "./supabase.js";
 import { classify, RULES, type Referral } from "./rules.js";
 
-const file = process.argv[2] ?? "Notion Referral Credit Export, Aug–Oct 2026.csv";
+const file = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "Notion Referral Credit Export, Aug–Oct 2026.csv";
 const referrals = parseCsv(readFileSync(file, "utf8")) as Referral[];
 const results = referrals.map((r) => ({ r, c: classify(r) }));
 
@@ -28,3 +29,10 @@ const prio = results.find(({ c }) => c.rule === "DENY_SAME_CARD" && c.reasons.in
 console.log(prio ? `  ${prio.r.referral_id} -> ${prio.c.decision} [${prio.c.reasons.join(", ")}]` : "  (none in data)");
 console.log("\nAll results:");
 for (const { r, c } of results) console.log(`  ${r.referral_id}\t${c.decision}\t${c.reasons.join(",") || "-"}`);
+
+if (process.argv.includes("--save")) {
+  const now = new Date().toISOString();
+  await saveDecisions(results.map(({ r, c }) => toRow(r.referral_id, c, now)));
+  console.log(`
+Saved ${results.length} decisions to Supabase.`);
+}
