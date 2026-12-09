@@ -19,7 +19,8 @@ const show = (label: string, rule: string, reasons?: string) => {
 console.log("== DENIED ==");
 for (const rule of RULES.filter((x) => x.decision === "denied")) show(`${rule.id}: ${rule.description}`, rule.id);
 console.log("\n== HOLD ==");
-show(`${RULES[4]!.id}: ${RULES[4]!.description}`, "HOLD_SAME_DEVICE");
+const hold = RULES.find((x) => x.decision === "hold")!;
+show(`${hold.id}: ${hold.description}`, hold.id);
 console.log("\n== SAFE ==");
 show("ACCEPT_DEFAULT: no rule matched", "ACCEPT_DEFAULT");
 console.log("\n== Card match beats device/domain ==");

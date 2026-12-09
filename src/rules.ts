@@ -31,12 +31,6 @@ const same = (a: string | undefined, b: string | undefined): boolean => {
 /** Evaluated in order; the first match wins, so card match beats device/domain. */
 export const RULES: Rule[] = [
   {
-    id: "DENY_SAME_USER_ID",
-    decision: "denied",
-    description: "Referrer user ID equals invited user ID",
-    matches: (r) => same(r.referrer_user_id, r.invited_user_id),
-  },
-  {
     id: "DENY_SAME_CARD",
     decision: "denied",
     description: "Referrer and invited share a card fingerprint",
