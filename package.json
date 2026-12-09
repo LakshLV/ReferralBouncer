@@ -11,6 +11,8 @@
     "server": "node --env-file=.env dist/server.js",
     "example": "node --env-file=.env dist/example.js",
     "codes": "node --env-file=.env dist/codes.js",
+    "backfill": "node --env-file=.env dist/backfill.js",
+    "funnel": "node --env-file=.env dist/funnel.js",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -20,6 +22,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
-    "stripe": "^23.3.0"
+    "stripe": "^23.3.0",
+    "zod": "^4.6.7"
   }
 }

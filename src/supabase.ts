@@ -72,3 +72,12 @@ export async function saveDecisions(rows: ReturnType<typeof toRow>[]) {
     if (error) throw new Error(`Supabase upsert failed: ${error.message}`);
   }
 }
+
+export async function getDecisions() {
+  const { data, error } = await client()
+    .from("referral_credit_decisions")
+    .select("referral_id, decision, reason_code")
+    .limit(5000);
+  if (error) throw new Error(`Reading decisions failed: ${error.message}`);
+  return data ?? [];
+}
